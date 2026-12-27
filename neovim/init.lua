@@ -1,6 +1,7 @@
 vim.o.title = false
 
 -- options ------------------------------------------------------------------------------------------------------------
+
 -- :%s/foo/bar/ 显示替换到预览中
 vim.o.inccommand = "split"
 
@@ -44,17 +45,12 @@ opt.smartcase = true
 opt.hlsearch = true
 opt.incsearch = true
 
+
+-- opt.grepprg = "rg --vimgrep --smart-case $*"
+-- opt.grepformat = "%f:%l:%c:%m"
+
 -- 自动注释
--- opt.formatoptions:remove({ "o", "r" })
-
-
--- 高亮括号
-opt.showmatch = true
-
--- 关闭在命令行不断显示模式切换的文字
--- 有时想保留前次操作的文字记录
--- opt.showmode = false
-
+-- opt.formatoptions:remove({ "o", "r" }
 -- 自动重加载外部变更
 opt.autoread = true
 
@@ -92,6 +88,10 @@ opt.scrolloff = 10
 local keymap = vim.keymap
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
+
+-- 流动内容(不是移动光标)
+vim.keymap.set('n', '<C-J>', '<C-E>')
+vim.keymap.set('n', '<C-K>', '<C-Y>')
 
 --insert mode--
 keymap.set({ "i", "x" }, "kj", "<ESC>")
@@ -160,7 +160,7 @@ local augroup = vim.api.nvim_create_augroup("UserConfig", { clear = true })
 vim.api.nvim_create_autocmd('TextYankPost', {
     group = augroup,
     callback = function()
-        vim.hl.on_yank()
+        vim.hl.hl_op()
     end
 })
 
@@ -190,7 +190,7 @@ vim.pack.add({
 packadd("nvim-tree.lua")
 require("nvim-tree").setup({
     view = {
-        width = 35,
+        width = 60,
     },
     filters = {
         dotfiles = true,
@@ -198,6 +198,10 @@ require("nvim-tree").setup({
     },
     renderer = {
         group_empty = true,
+    },
+    update_focused_file = {
+        enable = true,
+        update_root = false,
     },
 
 })
@@ -262,6 +266,14 @@ require("lualine").setup({
             }
         },
     },
+    inactive_sections = {
+        lualine_c = { {
+            'filename',
+            file_status = true,
+            newfile_status = false,
+            path = 3,
+        } },
+    },
 })
 
 -- fzf-lua (use skim)--------------------------------------------------------------------------------------------------
@@ -276,11 +288,10 @@ require("fzf-lua").setup({
 keymap.set("n", "<leader>ff", function()
     require("fzf-lua").files()
 end, { desc = "fzf files" })
-
 keymap.set("n", "<leader>fg", function()
+    -- ctrl-u: clear input
     require("fzf-lua").live_grep({ resume = true })
 end, { desc = "fzf live grep {resume}" })
-
 keymap.set("n", "<leader>fb", function()
     require("fzf-lua").buffers()
 end, { desc = "fzf buffers" })
@@ -293,6 +304,15 @@ end, { desc = "fzf diagnostics document" })
 keymap.set("n", "<leader>fX", function()
     require("fzf-lua").diagnostics_workspace()
 end, { desc = "fzf diagnostics workspace" })
+keymap.set({ "n", "v", "i" }, "<C-x><C-f>",
+    function() FzfLua.complete_path() end,
+    { silent = true, desc = "Fuzzy complete path" })
+
+--
+vim.diagnostic.config({
+    -- severity_sort = { reverse = true },
+    severity_sort = true,
+});
 
 
 -- nvim-treesitter-----------------------------------------------------------------------------------------------------
@@ -322,6 +342,7 @@ local setup_treesitter = function()
         "toml",
         "wgsl",
         "wgsl_bevy",
+        "slint",
         "markdown",
         "markdown_inline",
     }
@@ -572,6 +593,12 @@ vim.lsp.config("taplo", {
     filetypes = { "toml" },
 })
 
+-- Slint
+vim.lsp.config("slint_lsp", {
+    cmd = { "slint-lsp" },
+    filetypes = { "slint" },
+})
+
 -- Lua Api
 vim.lsp.config("lua_ls", {
     settings = {
@@ -600,6 +627,7 @@ vim.lsp.enable({
     "lua_ls",
     "rust_analyzer",
     -- "wgsl_analyzer",
+    "slint_lsp",
 })
 
 
@@ -644,6 +672,62 @@ vim.pack.add({
 packadd("oil.nvim")
 require("oil").setup({})
 
+-- gitsigns.nvim ----------------------------------------------------------------------------------------------------
+vim.pack.add({
+    "https://github.com/lewis6991/gitsigns.nvim",
+})
+packadd("gitsigns.nvim")
+require('gitsigns').setup {
+    signs                        = {
+        add          = { text = '┃' },
+        change       = { text = '┃' },
+        delete       = { text = '_' },
+        topdelete    = { text = '‾' },
+        changedelete = { text = '~' },
+        untracked    = { text = '┆' },
+    },
+    signs_staged                 = {
+        add          = { text = '┃' },
+        change       = { text = '┃' },
+        delete       = { text = '_' },
+        topdelete    = { text = '‾' },
+        changedelete = { text = '~' },
+        untracked    = { text = '┆' },
+    },
+    signs_staged_enable          = true,
+    signcolumn                   = true, -- Toggle with `:Gitsigns toggle_signs`
+    numhl                        = false, -- Toggle with `:Gitsigns toggle_numhl`
+    linehl                       = false, -- Toggle with `:Gitsigns toggle_linehl`
+    word_diff                    = false, -- Toggle with `:Gitsigns toggle_word_diff`
+    watch_gitdir                 = {
+        follow_files = true
+    },
+    auto_attach                  = true,
+    attach_to_untracked          = false,
+    current_line_blame           = false, -- Toggle with `:Gitsigns toggle_current_line_blame`
+    current_line_blame_opts      = {
+        virt_text = true,
+        virt_text_pos = 'eol', -- 'eol' | 'overlay' | 'right_align'
+        delay = 1000,
+        ignore_whitespace = false,
+        virt_text_priority = 100,
+        use_focus = true,
+    },
+    current_line_blame_formatter = '<author>, <author_time:%R> - <summary>',
+    blame_formatter              = nil, -- Use default
+    sign_priority                = 6,
+    update_debounce              = 100,
+    status_formatter             = nil, -- Use default
+    max_file_length              = 40000, -- Disable if file is longer than this (in lines)
+    preview_config               = {
+        -- Options passed to nvim_open_win
+        style = 'minimal',
+        relative = 'cursor',
+        row = 0,
+        col = 1
+    },
+}
+
 -- flash---------------------------------------------------------------------------------------------------------------
 vim.pack.add({
     "https://github.com/folke/flash.nvim",
@@ -653,22 +737,19 @@ require("flash").setup({
     label = {
         min_pattern_length = 2,
     },
-    -- keys = {
-    --     { "<C-.>", mode = { "n", "x", "o" }, function() require("flash").jump() end,              desc = "Flash" },
-    --     { "S",     mode = { "n", "x", "o" }, function() require("flash").treesitter() end,        desc = "Flash Treesitter" },
-    --     { "r",     mode = "o",               function() require("flash").remote() end,            desc = "Remote Flash" },
-    --     { "R",     mode = { "o", "x" },      function() require("flash").treesitter_search() end, desc = "Treesitter Search" },
-    --     { "<c-s>", mode = { "c" },           function() require("flash").toggle() end,            desc = "Toggle Flash Search" },
-    -- },
 })
 
-keymap.set("n", "<C-.>", function()
+keymap.set({ "n", "x", "o" }, "<C-.>", function()
     require("flash").jump()
 end)
 
-keymap.set("c", "<C-.>", function()
-    require("flash").toggle()
+keymap.set({ "n", "x", "o" }, "<C-,>", function()
+    require("flash").treesitter()
 end)
+
+-- leap (instead of flash) --------------------------------------------------
+-- vim.pack.add({ 'https://codeberg.org/andyg/leap.nvim' })
+-- keymap.set({ 'n', 'x', 'o' }, '<C-.>', '<Plug>(leap-from_window)')
 
 
 -- neogit--------------------------------------------------------------------------------------------------------------
@@ -716,11 +797,48 @@ vim.pack.add({ {
 -- require("nvim-surround").setup({
 --     -- Put your configuration here
 -- })
+vim.keymap.set("i", "<C-;>s", "<Plug>(nvim-surround-insert)", {
+    desc = "Add a surrounding pair around the cursor (insert mode)",
+})
+vim.keymap.set("i", "<C-;>S", "<Plug>(nvim-surround-insert-line)", {
+    desc = "Add a surrounding pair around the cursor, on new lines (insert mode)",
+})
 
 
-vim.api.nvim_set_hl(0, "MyTodo", { fg = "#ffcc00", bold = true })
-vim.fn.matchadd("MyTodo", [[\v<(TODO|FIXME|NOTE|HACK):]])
+-- hightlight comment (custom) --------------------------------------------------
+vim.api.nvim_set_hl(0, "MyStage", { fg = "#ffffff", bg = "#aa00aa", bold = true })
+vim.api.nvim_set_hl(0, "MyTodo", { fg = "#ffffff", bg = "#00aaaa", bold = true })
+vim.api.nvim_set_hl(0, "MyFixme", { fg = "#ffffff", bg = "#aaaa00", bold = true })
+vim.api.nvim_set_hl(0, "MyNote", { fg = "#cccccc", bg = "#666666", bold = true })
+vim.api.nvim_set_hl(0, "MyHack", { fg = "#ffffff", bg = "#aa0000", bold = true })
+local matches = {}
+local patterns = {
+    { "MyStage", [[\v//\s*<STAGE>:.*$]] },
+    { "MyTodo",  [[\v//\s*<TODO>:.*$]] },
+    { "MyFixme", [[\v//\s*<FIXME>:.*$]] },
+    { "MyNote",  [[\v//\s*<(NOTE|STEP):.*$]] },
+    { "MyHack",  [[\v//\s*<(HACK|IMPORTANT):.*$]] },
+}
+vim.api.nvim_create_autocmd("WinEnter", {
+    callback = function()
+        local win = vim.api.nvim_get_current_win()
 
+        -- 删除当前窗口之前创建的匹配
+        if matches[win] then
+            for _, id in ipairs(matches[win]) do
+                pcall(vim.fn.matchdelete, id, win)
+            end
+        end
+
+        matches[win] = {}
+
+        -- 添加新的匹配
+        for _, item in ipairs(patterns) do
+            local id = vim.fn.matchadd(item[1], item[2], 999)
+            table.insert(matches[win], id)
+        end
+    end,
+})
 
 -- mini.indentscope ---------------------------------------------------------------------------------------------------
 vim.pack.add({
@@ -782,3 +900,9 @@ require("mini.indentscope").setup(
         -- Which character to use for drawing scope indicator
         symbol = '╎',
     })
+
+-- 先确保光标行功能是打开的
+vim.opt.cursorline = true
+
+-- 单独设置 CursorLine 的背景色，例如用一个明显的深蓝灰色
+vim.api.nvim_set_hl(0, "CursorLine", { bg = "#2a3a4a" })
