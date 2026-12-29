@@ -1,6 +1,6 @@
 vim.o.title = false
 
--- options ------------------------------------------------------------------------------------------------------------
+-- options
 
 -- :%s/foo/bar/ 显示替换到预览中
 vim.o.inccommand = "split"
@@ -11,7 +11,7 @@ vim.o.winborder = "rounded"
 -- 关闭交换文件
 vim.o.swapfile = true
 
-local opt = vim.opt
+local opt = vim.o
 
 -- 行号
 opt.relativenumber = true
@@ -30,10 +30,10 @@ opt.wrap = true
 opt.cursorline = true
 
 -- 启用鼠标
-opt.mouse:append("a")
+vim.opt.mouse:append("a")
 
 -- 系统剪贴板
-opt.clipboard:append("unnamedplus")
+vim.opt.clipboard:append("unnamedplus")
 
 -- 默认新窗口位置
 opt.splitright = true
@@ -58,7 +58,7 @@ opt.autoread = true
 opt.hidden = true
 
 -- (-)被连接的单词被视为一个单词
-opt.iskeyword:append("-") -- in-the-world
+vim.opt.iskeyword:append("-") -- in-the-world
 
 -- 外观
 opt.termguicolors = true
@@ -84,20 +84,20 @@ opt.colorcolumn = "120"
 -- opt.scrolloff = 999
 opt.scrolloff = 10
 
--- keymap -------------------------------------------------------------------------------------------------------------
+-- keymap
 local keymap = vim.keymap
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
 -- 流动内容(不是移动光标)
-vim.keymap.set('n', '<C-J>', '<C-E>')
-vim.keymap.set('n', '<C-K>', '<C-Y>')
+keymap.set('n', '<C-J>', '<C-E>')
+keymap.set('n', '<C-K>', '<C-Y>')
 
 --insert mode--
 keymap.set({ "i", "x" }, "kj", "<ESC>")
 
 -- continuously paste
-vim.keymap.set("x", "p", [["_dP]], { desc = "Paste without yanking replaced text" })
+keymap.set("x", "p", [["_dP]], { desc = "Paste without yanking replaced text" })
 
 -- 行移动
 keymap.set("n", "<leader>j", ":m .+1<CR>==", { desc = "move line down" })
@@ -154,7 +154,7 @@ keymap.set("n", "<leader>ih", function()
     vim.lsp.inlay_hint.enable(not enabled, { bufnr = bufnr })
 end, { desc = "Toggle Inlay Hints" })
 
--- autocmd ------------------------------------------------------------------------------------------------------------
+-- autocmd
 -- 复制时高亮着色
 local augroup = vim.api.nvim_create_augroup("UserConfig", { clear = true })
 vim.api.nvim_create_autocmd('TextYankPost', {
@@ -164,7 +164,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
     end
 })
 
--- colorscheme --------------------------------------------------------------------------------------------------------
+-- colorscheme
 vim.pack.add({
     "https://github.com/Shatur/neovim-ayu",
 })
@@ -175,7 +175,7 @@ end
 packadd("neovim-ayu")
 vim.cmd.colorscheme("ayu-dark")
 
--- nvim-web-devicons---------------------------------------------------------------------------------------------------
+-- nvim-web-devicons
 vim.pack.add({
     "https://github.com/nvim-tree/nvim-web-devicons",
     "https://github.com/nvim-mini/mini.icons",
@@ -183,7 +183,7 @@ vim.pack.add({
 packadd("nvim-web-devicons")
 packadd("mini.icons")
 
--- nvim-tree ----------------------------------------------------------------------------------------------------------
+-- nvim-tree
 vim.pack.add({
     "https://github.com/nvim-tree/nvim-tree.lua",
 })
@@ -209,7 +209,7 @@ keymap.set("n", "<leader>e", function()
     require("nvim-tree.api").tree.toggle()
 end, { desc = "nvim tree open" })
 
--- lualine ------------------------------------------------------------------------------------------------------------
+-- lualine
 vim.pack.add({
     "https://github.com/nvim-lualine/lualine.nvim",
 })
@@ -276,7 +276,7 @@ require("lualine").setup({
     },
 })
 
--- fzf-lua (use skim)--------------------------------------------------------------------------------------------------
+-- fzf-lua (use skim)
 vim.pack.add({
     "https://github.com/ibhagwan/fzf-lua",
 })
@@ -284,38 +284,16 @@ packadd("fzf-lua")
 require("fzf-lua").setup({
     dependencies = { 'nvim-tree/nvim-web-devicons' },
     fzf_bin = "sk",
+    debug = true,
+    no_esc = true,
+    grep = {
+        -- -L softlink
+        rg_opts = "-L --column --line-number --no-heading --color=always --smart-case --max-columns=4096 -e"
+    }
 })
-keymap.set("n", "<leader>ff", function()
-    require("fzf-lua").files()
-end, { desc = "fzf files" })
-keymap.set("n", "<leader>fg", function()
-    -- ctrl-u: clear input
-    require("fzf-lua").live_grep({ resume = true })
-end, { desc = "fzf live grep {resume}" })
-keymap.set("n", "<leader>fb", function()
-    require("fzf-lua").buffers()
-end, { desc = "fzf buffers" })
-keymap.set("n", "<leader>fh", function()
-    require("fzf-lua").help_tags()
-end, { desc = "fzf help tags" })
-keymap.set("n", "<leader>fx", function()
-    require("fzf-lua").diagnostics_document()
-end, { desc = "fzf diagnostics document" })
-keymap.set("n", "<leader>fX", function()
-    require("fzf-lua").diagnostics_workspace()
-end, { desc = "fzf diagnostics workspace" })
-keymap.set({ "n", "v", "i" }, "<C-x><C-f>",
-    function() FzfLua.complete_path() end,
-    { silent = true, desc = "Fuzzy complete path" })
-
---
-vim.diagnostic.config({
-    -- severity_sort = { reverse = true },
-    severity_sort = true,
-});
 
 
--- nvim-treesitter-----------------------------------------------------------------------------------------------------
+-- nvim-treesitter
 vim.pack.add({
     {
         src = "https://github.com/nvim-treesitter/nvim-treesitter",
@@ -383,7 +361,7 @@ end
 setup_treesitter()
 
 
--- LSP, Linting, Formatting & Completion ------------------------------------------------------------------------------
+-- LSP, Linting, Formatting & Completion
 vim.pack.add({
     -- Language Server Protocols
     "https://github.com/neovim/nvim-lspconfig",
@@ -394,8 +372,6 @@ vim.pack.add({
     },
 })
 packadd("nvim-lspconfig")
--- packadd("mason.nvim")
--- require("mason").setup({})
 
 local diagnostic_signs = {
     Error = " ",
@@ -428,15 +404,6 @@ vim.diagnostic.config({
     },
 })
 
-do
-    local orig = vim.lsp.util.open_floating_preview
-    function vim.lsp.util.open_floating_preview(contents, syntax, opts, ...)
-        opts = opts or {}
-        opts.border = opts.border or "rounded"
-        return orig(contents, syntax, opts, ...)
-    end
-end
-
 local function lsp_on_attach(ev)
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
     if not client then
@@ -447,70 +414,104 @@ local function lsp_on_attach(ev)
     local opts = { noremap = true, silent = true, buffer = bufnr }
 
 
-    opts.desc = "LSP [vim] Definition"
-    vim.keymap.set("n", "<leader>gD", vim.lsp.buf.definition, opts)
+    -- lsp --
+    -- vim.keymap.set("n", "<leader>gD", vim.lsp.buf.definition, { desc = "LSP [vim] Definition" })
+    --
+    -- vim.keymap.set("n", "<leader>gS", function()
+    --     vim.cmd("vsplit")
+    --     vim.lsp.buf.definition()
+    -- end, { desc = "LSP [split] Definition" })
 
-    opts.desc = "LSP [split] Definition"
-    vim.keymap.set("n", "<leader>gS", function()
-        vim.cmd("vsplit")
-        vim.lsp.buf.definition()
-    end, opts)
+    vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "LSP Code Action" })
 
-    opts.desc = "LSP Code Action"
-    vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
+    vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { desc = "LSP Rename" })
 
-    -- opts.desc = "LSP Rename"
-    -- vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
-
+    -- diagnostic --
     vim.keymap.set("n", "<leader>D", function()
         vim.diagnostic.open_float({ scope = "line" })
-    end, opts)
+    end, { desc = "Diagnostic open float [line]" })
 
     vim.keymap.set("n", "<leader>d", function()
         vim.diagnostic.open_float({ scope = "cursor" })
-    end, opts)
+    end, { desc = "Diagnostic open float [cursor]" })
 
-    opts.desc = "LSP Jump diagnostic"
     vim.keymap.set("n", "<leader>nd", function()
         vim.diagnostic.jump({ count = 1 })
-    end, opts)
+    end, { desc = "LSP Jump diagnostic next" })
 
     vim.keymap.set("n", "<leader>pd", function()
         vim.diagnostic.jump({ count = -1 })
-    end, opts)
+    end, { desc = "LSP Jump diagnostic previous" })
 
-    opts.desc = "LSP Hover"
-    vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
+    vim.keymap.set("n", "K", function()
+        vim.lsp.buf.hover({ border = "rounded" })
+    end, { desc = "LSP Hover" })
 
-    opts.desc = "LSP Definitions"
+    -- fzf --
     vim.keymap.set("n", "<leader>fd", function()
         require("fzf-lua").lsp_definitions({ jump1 = true })
-    end, opts)
+    end, { desc = "LSP Definitions" })
 
-    opts.desc = "LSP Reference"
     vim.keymap.set("n", "<leader>fr", function()
         require("fzf-lua").lsp_references()
-    end, opts)
+    end, { desc = "LSP Reference" })
 
-    opts.desc = "LSP Type defs"
     vim.keymap.set("n", "<leader>ft", function()
         require("fzf-lua").lsp_typedefs()
-    end, opts)
+    end, { desc = "LSP Type defs" })
 
-    opts.desc = "LSP document symbol"
     vim.keymap.set("n", "<leader>fs", function()
         require("fzf-lua").lsp_document_symbols()
-    end, opts)
+    end, { desc = "LSP document symbol" })
 
-    opts.desc = "LSP LSP Workspace symbol"
     vim.keymap.set("n", "<leader>fw", function()
         require("fzf-lua").lsp_workspace_symbols()
-    end, opts)
+    end, { desc = "LSP LSP Workspace symbol" })
 
-    opts.desc = "LSP Implementations"
     vim.keymap.set("n", "<leader>fi", function()
         require("fzf-lua").lsp_implementations()
-    end, opts)
+    end, { desc = "LSP Implementations" })
+
+    keymap.set("n", "<leader>ff", function()
+        require("fzf-lua").files()
+    end, { desc = "fzf files" })
+
+    keymap.set("n", "<leader>fg", function()
+        -- ctrl-u: clear input
+        require("fzf-lua").live_grep({ resume = true })
+    end, { desc = "fzf live grep {resume}" })
+
+    keymap.set("n", "<leader>fb", function()
+        require("fzf-lua").buffers()
+    end, { desc = "fzf buffers" })
+
+    keymap.set("n", "<leader>fh", function()
+        require("fzf-lua").help_tags()
+    end, { desc = "fzf help tags" })
+
+    keymap.set("n", "<leader>fx", function()
+        require("fzf-lua").diagnostics_document()
+    end, { desc = "fzf diagnostics document" })
+
+    keymap.set("n", "<leader>fX", function()
+        require("fzf-lua").diagnostics_workspace()
+    end, { desc = "fzf diagnostics workspace" })
+
+    keymap.set({ "n", "v", "i" }, "<C-x><C-f>",
+        function() require("fzf-lua").complete_path() end,
+        { silent = true, desc = "Fuzzy complete path" })
+
+    vim.keymap.set("n", "<leader>fp", function()
+        require("fzf-lua").live_grep({
+            search = vim.fn.expand("<cword>"),
+        })
+    end, { desc = "Live grep word under cursor" })
+
+    vim.diagnostic.config({
+        -- severity_sort = { reverse = true },
+        severity_sort = true,
+    });
+    -- vim.print(require("fzf-lua").config.defaults.grep.rg_opts)
 
     if client:supports_method("textDocument/codeAction", bufnr) then
         vim.keymap.set("n", "<leader>oi", function()
@@ -528,10 +529,6 @@ end
 
 vim.api.nvim_create_autocmd("LspAttach", { group = augroup, callback = lsp_on_attach })
 
-vim.keymap.set("n", "<leader>q", function()
-    vim.diagnostic.setloclist({ open = true })
-end, { desc = "Open diagnostic list" })
-vim.keymap.set("n", "<leader>dl", vim.diagnostic.open_float, { desc = "Show line diagnostics" })
 
 vim.lsp.config["*"] = {
     capabilities = require("blink.cmp").get_lsp_capabilities(),
@@ -631,7 +628,7 @@ vim.lsp.enable({
 })
 
 
--- blink.cmp-----------------------------------------------------------------------------------------------------------
+-- blink.cmp
 vim.pack.add({
     {
         src = "https://github.com/saghen/blink.cmp",
@@ -664,15 +661,30 @@ require("blink.cmp").setup({
     },
 })
 
+-- noice.nvim
+vim.pack.add({
+    { src = "https://github.com/folke/noice.nvim" },
+    { src = "https://github.com/MunifTanjim/nui.nvim" },
+})
 
--- oil.nvim------------------------------------------------------------------------------------------------------------
+require("noice").setup({
+    lsp = {
+        hover = { enabled = false }
+    },
+    cmdline = {
+        enabled = true,
+        view = "cmdline_popup",
+    },
+})
+
+-- oil.nvim
 vim.pack.add({
     "https://github.com/stevearc/oil.nvim",
 })
 packadd("oil.nvim")
 require("oil").setup({})
 
--- gitsigns.nvim ----------------------------------------------------------------------------------------------------
+-- gitsigns.nvim
 vim.pack.add({
     "https://github.com/lewis6991/gitsigns.nvim",
 })
@@ -695,7 +707,7 @@ require('gitsigns').setup {
         untracked    = { text = '┆' },
     },
     signs_staged_enable          = true,
-    signcolumn                   = true, -- Toggle with `:Gitsigns toggle_signs`
+    signcolumn                   = true,  -- Toggle with `:Gitsigns toggle_signs`
     numhl                        = false, -- Toggle with `:Gitsigns toggle_numhl`
     linehl                       = false, -- Toggle with `:Gitsigns toggle_linehl`
     word_diff                    = false, -- Toggle with `:Gitsigns toggle_word_diff`
@@ -717,7 +729,7 @@ require('gitsigns').setup {
     blame_formatter              = nil, -- Use default
     sign_priority                = 6,
     update_debounce              = 100,
-    status_formatter             = nil, -- Use default
+    status_formatter             = nil,   -- Use default
     max_file_length              = 40000, -- Disable if file is longer than this (in lines)
     preview_config               = {
         -- Options passed to nvim_open_win
@@ -728,7 +740,7 @@ require('gitsigns').setup {
     },
 }
 
--- flash---------------------------------------------------------------------------------------------------------------
+-- flash
 vim.pack.add({
     "https://github.com/folke/flash.nvim",
 })
@@ -752,7 +764,7 @@ end)
 -- keymap.set({ 'n', 'x', 'o' }, '<C-.>', '<Plug>(leap-from_window)')
 
 
--- neogit--------------------------------------------------------------------------------------------------------------
+-- neogit
 vim.pack.add({
     -- neogit
     "https://github.com/NeogitOrg/neogit",
@@ -769,16 +781,20 @@ require("neogit").setup({
 keymap.set("n", "<leader>gg", "<cmd>Neogit<CR>")
 
 
--- which-key-----------------------------------------------------------------------------------------------------------
+-- which-key
 vim.pack.add({
     "https://github.com/folke/which-key.nvim",
 })
 packadd("which-key.nvim")
+require("which-key").setup({
+    preset = "helix"
+    -- show_help = true,
+})
 keymap.set("n", "<leader>?", function()
     require("which-key").show({ global = true })
 end)
 
--- autoppairs----------------------------------------------------------------------------------------------------------
+-- autoppairs
 vim.pack.add({
     "https://github.com/windwp/nvim-autopairs",
 })
@@ -788,7 +804,7 @@ npairs.setup({
 })
 
 
--- nvim-surround ------------------------------------------------------------------------------------------------------
+-- nvim-surround
 vim.pack.add({ {
     src = "https://github.com/kylechui/nvim-surround",
     version = vim.version.range("4.x"), -- Use for stability; omit to use `main` branch for the latest features
@@ -805,7 +821,7 @@ vim.keymap.set("i", "<C-;>S", "<Plug>(nvim-surround-insert-line)", {
 })
 
 
--- hightlight comment (custom) --------------------------------------------------
+-- hightlight comment (custom)
 vim.api.nvim_set_hl(0, "MyStage", { fg = "#ffffff", bg = "#aa00aa", bold = true })
 vim.api.nvim_set_hl(0, "MyTodo", { fg = "#ffffff", bg = "#00aaaa", bold = true })
 vim.api.nvim_set_hl(0, "MyFixme", { fg = "#ffffff", bg = "#aaaa00", bold = true })
@@ -840,7 +856,7 @@ vim.api.nvim_create_autocmd("WinEnter", {
     end,
 })
 
--- mini.indentscope ---------------------------------------------------------------------------------------------------
+-- mini.indentscope
 vim.pack.add({
     "https://github.com/nvim-mini/mini.indentscope"
 })
